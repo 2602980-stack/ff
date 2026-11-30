@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muhammad Wasiq (@muhammad.wasiq) • Interactive Portfolio</title>
+  <meta name="description" content="Interactive Instagram-style portfolio of Muhammad Wasiq from Islamabad, Pakistan — Reader, Builder, and Music Enthusiast." />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Plus Jakarta Sans', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0a0a0c',
+            obsidianCard: '#121216',
+          },
+          animation: {
+            'spin-slow': 'spin 9s linear infinite',
+            'float-up': 'floatUp 1.8s ease-out forwards',
+          },
+          keyframes: {
+            floatUp: {
+              '0%': { transform: 'translateY(0) scale(0.7)', opacity: '1' },
+              '60%': { opacity: '1' },
+              '100%': { transform: 'translateY(-180px) scale(1.4)', opacity: '0' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Hide scrollbars cleanly while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Instagram Signature Gradient Story Ring */
+    .ig-story-ring {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
+
+    .ig-story-ring-seen {
+      background: linear-gradient(45deg, #3f3f46, #52525b);
+    }
+
+    /* Double-Tap Heart Burst Animation */
+    @keyframes heartBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0;
+      }
+      18% {
+        transform: translate(-50%, -50%) scale(1.3);
+        opacity: 0.96;
+      }
+      42% {
+        transform: translate(-50%, -50%) scale(0.95);
+        opacity: 0.96;
+      }
+      72% {
+        transform: translate(-50%, -50%) scale(1.06);
+        opacity: 0.92;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.45);
+        opacity: 0;
+      }
+    }
+
+    .animate-heart-burst {
+      animation: heartBurst 0.85s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Audio Visualizer Bars */
+    @keyframes eq1 { 0%, 100% { height: 22%; } 50% { height: 95%; } }
+    @keyframes eq2 { 0%, 100% { height: 78%; } 50% { height: 28%; } }
+    @keyframes eq3 { 0%, 100% { height: 38%; } 50% { height: 100%; } }
+    @keyframes eq4 { 0%, 100% { height: 88%; } 50% { height: 24%; } }
+    @keyframes eq5 { 0%, 100% { height: 45%; } 50% { height: 85%; } }
+
+    .eq-active .eq-bar-1 { animation: eq1 0.68s ease-in-out infinite; }
+    .eq-active .eq-bar-2 { animation: eq2 0.54s ease-in-out infinite; }
+    .eq-active .eq-bar-3 { animation: eq3 0.78s ease-in-out infinite; }
+    .eq-active .eq-bar-4 { animation: eq4 0.62s ease-in-out infinite; }
+    .eq-active .eq-bar-5 { animation: eq5 0.72s ease-in-out infinite; }
+
+    /* Realistic Vinyl Disc Grooves */
+    .vinyl-grooves {
+      background:
+        radial-gradient(circle, transparent 28%, rgba(255,255,255,0.05) 29%, transparent 30%),
+        radial-gradient(circle, transparent 38%, rgba(255,255,255,0.06) 39%, transparent 40%),
+        radial-gradient(circle, transparent 48%, rgba(255,255,255,0.05) 49%, transparent 50%),
+        radial-gradient(circle, transparent 58%, rgba(255,255,255,0.07) 59%, transparent 60%),
+        radial-gradient(circle at center, #18181b 0%, #09090b 100%);
+    }
+
+    /* Glassmorphism utility */
+    .glass-panel {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+
+<body class="bg-zinc-50 text-zinc-900 dark:bg-obsidian dark:text-zinc-100 font-sans antialiased selection:bg-pink-500 selection:text-white transition-colors duration-300">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] pointer-events-none flex flex-col gap-2 w-11/12 max-w-sm"></div>
+
+  <!-- Main App Shell: Desktop Sidebar + Centered Instagram Feed Container -->
+  <div class="min-h-screen flex flex-col md:flex-row max-w-6xl mx-auto">
+
+    <!-- Desktop Left Quick-Navigation Rail -->
+    <aside class="hidden md:flex md:w-64 lg:w-72 flex-col justify-between border-r border-zinc-200 dark:border-zinc-800/80 p-6 sticky top-0 h-screen">
+      <div>
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 mb-9 px-2 cursor-pointer group" onclick="switchTab('posts')">
+          <div class="w-10 h-10 rounded-xl ig-story-ring p-[2px] shadow-lg group-hover:scale-105 transition">
+            <div class="w-full h-full rounded-[10px] bg-white dark:bg-obsidian flex items-center justify-center font-display font-extrabold text-lg bg-gradient-to-tr from-pink-500 to-amber-500 bg-clip-text text-transparent">
+              MW
+            </div>
+          </div>
+          <div>
+            <span class="text-lg font-display font-extrabold tracking-tight block leading-none">WasiqGram</span>
+            <span class="text-[11px] text-zinc-500 dark:text-zinc-400">Islamabad • Portfolio</span>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="space-y-1.5">
+          <button onclick="switchTab('posts')" id="desk-nav-posts" class="desk-nav-btn w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-semibold text-sm bg-zinc-200/80 dark:bg-zinc-900 transition">
+            <i data-lucide="grid" class="w-5 h-5"></i>
+            <span>Posts & Grid</span>
+          </button>
+          <button onclick="switchTab('books')" id="desk-nav-books" class="desk-nav-btn w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900/60 transition">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span>Bookshelf</span>
+            <span class="ml-auto text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-semibold">24</span>
+          </button>
+          <button onclick="switchTab('music')" id="desk-nav-music" class="desk-nav-btn w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900/60 transition">
+            <i data-lucide="headphones" class="w-5 h-5"></i>
+            <span>Music Lounge</span>
+            <span id="sidebar-live-badge" class="hidden ml-auto flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Live
+            </span>
+          </button>
+          <button onclick="switchTab('saved')" id="desk-nav-saved" class="desk-nav-btn w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900/60 transition">
+            <i data-lucide="bookmark" class="w-5 h-5"></i>
+            <span>Saved & About</span>
+          </button>
+          <button onclick="openDMModal()" class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900/60 transition">
+            <i data-lucide="send" class="w-5 h-5"></i>
+            <span>Messages</span>
+            <span id="dm-unread-badge" class="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white">1</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Desktop Mini Player & Appearance Toggle -->
+      <div class="space-y-3">
+        <!-- Mini Audio Widget -->
+        <div onclick="switchTab('music')" class="cursor-pointer p-3 rounded-2xl bg-zinc-100 dark:bg-obsidianCard border border-zinc-200 dark:border-zinc-800/90 flex items-center gap-3 hover:border-pink-500/50 transition group">
+          <div id="desk-mini-vinyl" class="w-10 h-10 rounded-full vinyl-grooves flex items-center justify-center shrink-0 border border-zinc-700 shadow-inner">
+            <div class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-pink-500 to-amber-400"></div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold truncate group-hover:text-pink-500 transition" id="desk-mini-title">Margalla Rain Lo-Fi</p>
+            <p class="text-[11px] text-zinc-500 truncate" id="desk-mini-status">Click to play lo-fi</p>
+          </div>
+          <button onclick="event.stopPropagation(); toggleMusicPlay();" aria-label="Play or pause music" class="p-2 rounded-full bg-zinc-200 dark:bg-zinc-800 hover:bg-pink-500 hover:text-white transition">
+            <i id="desk-mini-icon" data-lucide="play" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition border border-transparent dark:border-zinc-800/60">
+          <span class="flex items-center gap-3">
+            <i data-lucide="moon" id="theme-icon" class="w-4 h-4"></i>
+            <span>Theme Mode</span>
+          </span>
+          <span id="theme-label" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">Dark</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Centered Instagram Profile & Feed Container -->
+    <main class="flex-1 w-full max-w-2xl mx-auto pb-24 md:pb-14">
+
+      <!-- Mobile Top Sticky Header -->
+      <header class="sticky top-0 z-30 md:hidden bg-white/85 dark:bg-obsidian/85 glass-panel border-b border-zinc-200 dark:border-zinc-800/80 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span class="font-display font-bold text-base tracking-tight">muhammad.wasiq</span>
+          <!-- Instagram Verified Checkmark -->
+          <svg class="w-4 h-4 text-sky-500 fill-current shrink-0" viewBox="0 0 24 24" aria-label="Verified">
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/>
+          </svg>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('music')" aria-label="Music Lounge" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 transition relative">
+            <i data-lucide="headphones" class="w-5 h-5"></i>
+            <span id="mobile-live-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+          </button>
+          <button onclick="toggleTheme()" aria-label="Toggle theme" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+            <i data-lucide="sun-moon" class="w-5 h-5"></i>
+          </button>
+          <button onclick="openDMModal()" aria-label="Direct messages" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 transition relative">
+            <i data-lucide="send" class="w-5 h-5"></i>
+            <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-rose-500"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- =========================================================
+           1. INSTAGRAM PROFILE HEADER, NOTES & BIO SECTION
+      ========================================================== -->
+      <section class="px-4 sm:px-6 pt-5 sm:pt-8 pb-4">
+        <!-- Desktop Top Bar (Handle + Actions) -->
+        <div class="hidden md:flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-display font-bold tracking-tight">muhammad.wasiq</h1>
+            <svg class="w-5 h-5 text-sky-500 fill-current" viewBox="0 0 24 24" title="Verified Creator">
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/>
+            </svg>
+            <span class="ml-2 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              ● Online in ISB
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="follow-btn-desktop" onclick="toggleFollow()" class="px-5 py-1.5 rounded-lg text-sm font-semibold bg-sky-500 hover:bg-sky-600 text-white transition shadow-sm">
+              Follow
+            </button>
+            <button onclick="openDMModal()" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition">
+              Message
+            </button>
+            <button onclick="shareProfile()" aria-label="Share Profile" class="p-2 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Avatar with Instagram Note Bubble + Stats Row -->
+        <div class="flex items-center gap-5 sm:gap-9">
+          <!-- Avatar + Floating Note -->
+          <div class="relative shrink-0 pt-6">
+            <!-- Instagram Note Thought Bubble -->
+            <button onclick="openNoteModal()" title="Click to leave a guest note" class="group absolute -top-2 left-1/2 -translate-x-1/2 z-10 w-max max-w-[165px] sm:max-w-[205px] px-3 py-1.5 rounded-2xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-lg text-left hover:scale-105 transition">
+              <p id="current-note-text" class="text-[11px] leading-tight font-medium text-zinc-700 dark:text-zinc-200 line-clamp-2">
+                Reading 'Atomic Habits' over chai in F-7, ISB ☕📖
+              </p>
+              <span class="text-[9px] text-pink-500 font-semibold block mt-0.5 group-hover:underline">+ Tap to add note</span>
+              <!-- Thought bubble tail dots -->
+              <span class="absolute -bottom-1.5 left-6 w-2.5 h-2.5 rounded-full bg-white dark:bg-zinc-800 border-b border-r border-zinc-200 dark:border-zinc-700"></span>
+              <span class="absolute -bottom-2.5 left-5 w-1.5 h-1.5 rounded-full bg-white dark:bg-zinc-800"></span>
+            </button>
+
+            <!-- Avatar Ring (Clicking opens Story Viewer) -->
+            <button onclick="openStoryViewer(0)" aria-label="View Muhammad Wasiq's Stories" class="relative block p-[3px] rounded-full ig-story-ring hover:scale-105 transition duration-300 shadow-md">
+              <div class="p-[3px] rounded-full bg-zinc-50 dark:bg-obsidian">
+                <!-- Crisp Custom SVG Portrait Illustration so it never breaks on GitHub Pages -->
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden bg-gradient-to-br from-indigo-900 via-slate-900 to-zinc-900 flex items-center justify-center relative">
+                  <svg viewBox="0 0 120 120" class="w-full h-full">
+                    <defs>
+                      <linearGradient id="avatarBg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#1e1b4b"/>
+                        <stop offset="50%" stop-color="#311042"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="120" height="120" fill="url(#avatarBg)"/>
+                    <!-- Subtle Margalla Hills Silhouette in background -->
+                    <path d="M0 88 Q30 62 60 78 T120 72 L120 120 L0 120 Z" fill="#1e293b" opacity="0.7"/>
+                    <!-- Stylized Minimalist Character / Reader Portrait -->
+                    <circle cx="60" cy="46" r="18" fill="#f1c27d"/>
+                    <!-- Hair -->
+                    <path d="M42 44 C42 26, 78 26, 78 44 C78 36, 68 32, 60 33 C50 32, 42 36, 42 44 Z" fill="#18181b"/>
+                    <!-- Glasses -->
+                    <rect x="47" y="42" width="10" height="7" rx="2" fill="none" stroke="#18181b" stroke-width="1.8"/>
+                    <rect x="63" y="42" width="10" height="7" rx="2" fill="none" stroke="#18181b" stroke-width="1.8"/>
+                    <line x1="57" y1="45" x2="63" y2="45" stroke="#18181b" stroke-width="1.8"/>
+                    <!-- Hoodie / Shoulders -->
+                    <path d="M28 112 C28 84, 92 84, 92 112 Z" fill="#ec4899"/>
+                    <path d="M46 86 L60 102 L74 86" fill="none" stroke="#fdf2f8" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <span class="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full bg-sky-500 border-2 border-zinc-50 dark:border-obsidian text-white flex items-center justify-center text-xs font-bold shadow">
+                +
+              </span>
+            </button>
+          </div>
+
+          <!-- Profile Stats -->
+          <div class="flex-1 grid grid-cols-3 text-center sm:text-left gap-2 pt-4">
+            <button onclick="switchTab('posts')" class="hover:opacity-75 transition">
+              <span class="block text-lg sm:text-xl font-display font-bold">6</span>
+              <span class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Posts</span>
+            </button>
+            <button onclick="toggleFollow()" class="hover:opacity-75 transition">
+              <span id="follower-count" class="block text-lg sm:text-xl font-display font-bold">1,482</span>
+              <span class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Followers</span>
+            </button>
+            <button onclick="switchTab('books')" class="hover:opacity-75 transition">
+              <span class="block text-lg sm:text-xl font-display font-bold">24</span>
+              <span class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Books Read</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bio Details -->
+        <div class="mt-4 space-y-1">
+          <div class="flex items-center gap-2">
+            <h2 class="font-display font-bold text-sm sm:text-base">Muhammad Wasiq</h2>
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">• he/him</span>
+          </div>
+          <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Digital Creator & Bibliophile</p>
+          <p class="text-sm leading-relaxed text-zinc-800 dark:text-zinc-200 pt-0.5">
+            📍 Living between the Margalla Hills & lines of code in <span class="font-semibold text-pink-500">Islamabad, PK</span><br/>
+            📚 Avid reader of psychology, fiction & philosophy<br/>
+            🎧 Late-night lo-fi beats & espresso enthusiast<br/>
+            💻 Crafting interactive web experiences
+          </p>
+          <div class="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
+            <a href="#books" onclick="event.preventDefault(); switchTab('books');" class="hover:underline flex items-center gap-1">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i> wasiq.isb/reading-list
+            </a>
+            <span class="text-zinc-500 dark:text-zinc-400 font-normal">Followed by <strong class="text-zinc-700 dark:text-zinc-300">islamabad.diaries</strong> and <strong class="text-zinc-700 dark:text-zinc-300">bookclub.pk</strong></span>
+          </div>
+        </div>
+
+        <!-- Mobile Action Buttons (Follow, Message, Share) -->
+        <div class="grid grid-cols-9 gap-2 mt-4 md:hidden">
+          <button id="follow-btn-mobile" onclick="toggleFollow()" class="col-span-4 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-600 text-white transition">
+            Follow
+          </button>
+          <button onclick="openDMModal()" class="col-span-4 py-1.5 rounded-lg text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 transition">
+            Message
+          </button>
+          <button onclick="shareProfile()" aria-label="Share profile" class="col-span-1 py-1.5 rounded-lg text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- =========================================================
+             2. INTERACTIVE STORY HIGHLIGHTS ROW (5 Highlights)
+        ========================================================== -->
+        <div class="mt-6 flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-2" id="highlights-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- =========================================================
+           3. INSTAGRAM NAVIGATION TABS
+      ========================================================== -->
+      <div class="sticky top-[53px] md:top-0 z-20 bg-zinc-50/90 dark:bg-obsidian/90 glass-panel border-t border-b border-zinc-200 dark:border-zinc-800/90 grid grid-cols-4">
+        <button onclick="switchTab('posts')" id="tab-btn-posts" class="tab-btn flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-zinc-900 dark:border-white text-zinc-900 dark:text-white transition">
+          <i data-lucide="grid" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Posts</span>
+        </button>
+        <button onclick="switchTab('books')" id="tab-btn-books" class="tab-btn flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Bookshelf</span>
+        </button>
+        <button onclick="switchTab('music')" id="tab-btn-music" class="tab-btn flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition relative">
+          <i data-lucide="music" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Music Lounge</span>
+          <span id="tab-music-dot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        </button>
+        <button onclick="switchTab('saved')" id="tab-btn-saved" class="tab-btn flex items-center justify-center gap-2 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Saved / About</span>
+        </button>
+      </div>
+
+      <!-- =========================================================
+           TAB 1: POSTS (3-Column Instagram Photo & Project Grid)
+      ========================================================== -->
+      <section id="panel-posts" class="tab-panel">
+        <div id="posts-grid" class="grid grid-cols-3 gap-0.5 sm:gap-1.5 pt-0.5 sm:pt-2 px-0 sm:px-2">
+          <!-- 6 curated posts rendered dynamically with SVG art + interactive overlays -->
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 2: BOOKSHELF (Interactive Reading Tracker & Reviews)
+      ========================================================== -->
+      <section id="panel-books" class="tab-panel hidden px-4 sm:px-6 pt-6 space-y-6">
+        <!-- Header & Filter Pills -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-lg flex items-center gap-2">
+              <span>Wasiq's Reading Shelf</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500">2026 Goal: 24/30</span>
+            </h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Tap any book card to reveal favorite quotes & personal notes.</p>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div class="flex items-center gap-1.5 bg-zinc-200/70 dark:bg-zinc-900 p-1 rounded-xl w-fit">
+            <button onclick="filterBooks('all')" id="book-filter-all" class="book-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-800 shadow-sm transition">All</button>
+            <button onclick="filterBooks('reading')" id="book-filter-reading" class="book-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition">Reading</button>
+            <button onclick="filterBooks('favorite')" id="book-filter-favorite" class="book-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition">Favorites</button>
+            <button onclick="filterBooks('completed')" id="book-filter-completed" class="book-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition">Completed</button>
+          </div>
+        </div>
+
+        <!-- Books Grid -->
+        <div id="books-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Visitor Book Recommendation Box -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-pink-500/5 to-purple-500/10 border border-zinc-200 dark:border-zinc-800">
+          <h4 class="font-display font-bold text-sm flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+            Recommend a Book to Muhammad Wasiq
+          </h4>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 mb-3">What should I read next during rainy evenings in Islamabad?</p>
+          <form onsubmit="handleBookRecommend(event)" class="flex flex-col sm:flex-row gap-2">
+            <input id="rec-book-input" type="text" required placeholder="e.g., The Alchemist, Deep Work, Pir-e-Kamil..." class="flex-1 px-3.5 py-2 rounded-xl text-xs bg-white dark:bg-obsidian border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-pink-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90 transition shrink-0">
+              Add to Shelf
+            </button>
+          </form>
+          <div id="visitor-recs-list" class="mt-3 flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 3: MUSIC LOUNGE (Web Audio API Ambient Lo-Fi Player)
+      ========================================================== -->
+      <section id="panel-music" class="tab-panel hidden px-4 sm:px-6 pt-6 space-y-6">
+        <!-- Main Vinyl & Visualizer Card -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-zinc-900 via-indigo-950/90 to-zinc-950 text-white p-6 sm:p-8 border border-white/10 shadow-2xl">
+          <!-- Ambient Glow Orbs -->
+          <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-pink-500/20 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col sm:flex-row items-center gap-6">
+            <!-- Spinning Vinyl Record -->
+            <div class="relative shrink-0">
+              <div id="music-vinyl-disc" class="w-36 h-36 sm:w-40 sm:h-40 rounded-full vinyl-grooves border-4 border-zinc-800 shadow-2xl flex items-center justify-center">
+                <div id="music-vinyl-label" class="w-14 h-14 rounded-full bg-gradient-to-tr from-pink-500 via-rose-500 to-amber-400 flex items-center justify-center shadow-inner">
+                  <div class="w-3.5 h-3.5 rounded-full bg-zinc-950"></div>
+                </div>
+              </div>
+              <!-- Live Equalizer Pill -->
+              <div id="music-eq" class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/80 border border-white/15 flex items-end gap-1 h-6">
+                <span class="eq-bar-1 w-1 bg-pink-500 rounded-full h-1.5"></span>
+                <span class="eq-bar-2 w-1 bg-amber-400 rounded-full h-3"></span>
+                <span class="eq-bar-3 w-1 bg-emerald-400 rounded-full h-2"></span>
+                <span class="eq-bar-4 w-1 bg-sky-400 rounded-full h-3.5"></span>
+                <span class="eq-bar-5 w-1 bg-purple-400 rounded-full h-2"></span>
+              </div>
+            </div>
+
+            <!-- Track Info & Controls -->
+            <div class="flex-1 text-center sm:text-left w-full">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-medium text-pink-300 mb-2">
+                <i data-lucide="radio" class="w-3 h-3"></i>
+                <span>Web Audio Synth • Zero External MP3s</span>
+              </div>
+              <h3 id="track-title" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight">Margalla Rain Lo-Fi</h3>
+              <p id="track-subtitle" class="text-xs sm:text-sm text-zinc-300 mt-0.5">Muhammad Wasiq • Ambient Reading Beats (75 BPM)</p>
+
+              <!-- Mood / Synced Lyric Quote -->
+              <div class="mt-3 p-3 rounded-xl bg-white/5 border border-white/10 text-xs italic text-zinc-200" id="track-mood-quote">
+                "Rain tapping against the window in F-6 while turning the pages of a fresh chapter."
+              </div>
+
+              <!-- Transport Controls -->
+              <div class="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-4">
+                <button onclick="prevTrack()" aria-label="Previous Track" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition">
+                  <i data-lucide="skip-back" class="w-5 h-5"></i>
+                </button>
+                <button onclick="toggleMusicPlay()" id="main-play-btn" aria-label="Play or Pause" class="w-12 h-12 rounded-full bg-white text-zinc-950 hover:scale-105 active:scale-95 transition flex items-center justify-center shadow-lg">
+                  <i id="main-play-icon" data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                </button>
+                <button onclick="nextTrack()" aria-label="Next Track" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 transition">
+                  <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Volume Control -->
+                <div class="flex items-center gap-2 ml-auto bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+                  <i data-lucide="volume-2" class="w-4 h-4 text-zinc-300"></i>
+                  <input id="volume-slider" type="range" min="0" max="100" value="65" oninput="updateVolume(this.value)" class="w-20 accent-pink-500 cursor-pointer h-1 bg-zinc-700 rounded-lg" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tracklist Selector -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-1">Islamabad Sessions Playlist</h4>
+          <div id="playlist-container" class="space-y-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           TAB 4: SAVED POSTS & ABOUT TIMELINE
+      ========================================================== -->
+      <section id="panel-saved" class="tab-panel hidden px-4 sm:px-6 pt-6 space-y-8">
+        <!-- Bookmarked Posts Section -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-base flex items-center gap-2">
+              <i data-lucide="bookmark" class="w-4 h-4 text-pink-500"></i>
+              <span>Saved Collection</span>
+            </h3>
+            <span id="saved-count-label" class="text-xs text-zinc-500">0 saved</span>
+          </div>
+          <div id="saved-posts-container" class="grid grid-cols-3 gap-2">
+            <!-- Dynamically shows saved posts from the grid -->
+          </div>
+        </div>
+
+        <!-- Interactive Journey Timeline in Islamabad -->
+        <div class="p-5 rounded-2xl bg-white dark:bg-obsidianCard border border-zinc-200 dark:border-zinc-800 space-y-4">
+          <h3 class="font-display font-bold text-base flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-500"></i>
+            <span>Life & Journey in Islamabad</span>
+          </h3>
+
+          <div class="relative pl-6 border-l-2 border-zinc-200 dark:border-zinc-800 space-y-5">
+            <div class="relative">
+              <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-pink-500 ring-4 ring-zinc-50 dark:ring-obsidianCard"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-pink-500">Present • Islamabad</span>
+              <h4 class="font-semibold text-sm mt-0.5">Building Interactive Web Apps & Deep Reading</h4>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Exploring front-end craft, curating book notes, and unwinding with evening walks near Trail 3 & F-7 cafes.</p>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-sky-500 ring-4 ring-zinc-50 dark:ring-obsidianCard"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-500">2024 – 2025</span>
+              <h4 class="font-semibold text-sm mt-0.5">24+ Books & Open-Source Projects</h4>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Started documenting summaries on behavioral psychology, clean UI architecture, and minimalist productivity.</p>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-amber-500 ring-4 ring-zinc-50 dark:ring-obsidianCard"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-500">Roots • ISB</span>
+              <h4 class="font-semibold text-sm mt-0.5">Faisal Mosque Sunsets & First Lines of Code</h4>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Fell in love with problem-solving, photography walks across the capital, and late-night lo-fi study playlists.</p>
+            </div>
+          </div>
+
+          <!-- Skills & Interests Tags -->
+          <div class="pt-2">
+            <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-2">Interests & Stack</p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">HTML5 / Tailwind CSS</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">JavaScript (ES6+)</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">UI/UX Design</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">Non-Fiction & Literature</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">Islamabad Photography</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">Lo-Fi Curation</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Instagram Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 md:hidden bg-white/90 dark:bg-obsidian/90 glass-panel border-t border-zinc-200 dark:border-zinc-800 px-6 py-2.5 flex items-center justify-between">
+      <button onclick="switchTab('posts')" class="mob-nav-btn p-2 text-zinc-900 dark:text-white" aria-label="Posts">
+        <i data-lucide="home" class="w-6 h-6"></i>
+      </button>
+      <button onclick="switchTab('books')" class="mob-nav-btn p-2 text-zinc-500" aria-label="Bookshelf">
+        <i data-lucide="book-open" class="w-6 h-6"></i>
+      </button>
+      <button onclick="switchTab('music')" class="mob-nav-btn p-2 text-zinc-500 relative" aria-label="Music Lounge">
+        <i data-lucide="headphones" class="w-6 h-6"></i>
+      </button>
+      <button onclick="switchTab('saved')" class="mob-nav-btn p-2 text-zinc-500" aria-label="Saved">
+        <i data-lucide="bookmark" class="w-6 h-6"></i>
+      </button>
+      <button onclick="openStoryViewer(0)" class="p-0.5 rounded-full ig-story-ring" aria-label="Stories">
+        <div class="w-6 h-6 rounded-full bg-zinc-900 text-white text-[10px] font-bold flex items-center justify-center">MW</div>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: FULL-SCREEN INSTAGRAM STORY VIEWER
+  ========================================================== -->
+  <div id="story-modal" class="fixed inset-0 z-[100] hidden bg-black/95 flex items-center justify-center p-0 sm:p-4 select-none">
+    <div id="story-card" class="relative w-full h-full sm:w-[400px] sm:h-[710px] sm:rounded-3xl overflow-hidden bg-zinc-900 shadow-2xl flex flex-col justify-between">
+      <!-- Top Progress Bars -->
+      <div class="relative z-20 pt-3 px-3 space-y-2.5 bg-gradient-to-b from-black/75 to-transparent pb-6">
+        <div id="story-progress-bars" class="grid gap-1"></div>
+
+        <!-- Story Header -->
+        <div class="flex items-center justify-between text-white">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full ig-story-ring p-[1.5px]">
+              <div class="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-xs font-bold">MW</div>
+            </div>
+            <div>
+              <p class="text-xs font-bold leading-none flex items-center gap-1">
+                <span id="story-category-title">ISB Diaries</span>
+                <span class="text-zinc-300 font-normal">• 2h</span>
+              </p>
+              <p class="text-[11px] text-zinc-300 mt-0.5" id="story-location">Islamabad, Pakistan</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="story-paused-pill" class="hidden text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/20">Paused</span>
+            <button onclick="closeStoryViewer()" aria-label="Close story" class="p-1.5 rounded-full hover:bg-white/20 transition">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story Visual Artwork & Caption Center -->
+      <div id="story-visual-bg" class="absolute inset-0 z-0 transition-all duration-500"></div>
+
+      <!-- Left / Right Tap Zones & Hold-to-Pause -->
+      <div class="relative z-10 flex-1 grid grid-cols-2"
+           onmousedown="pauseStory()" onmouseup="resumeStory()"
+           ontouchstart="pauseStory()" ontouchend="resumeStory()">
+        <div onclick="prevStorySlide()" class="cursor-pointer"></div>
+        <div onclick="nextStorySlide()" class="cursor-pointer"></div>
+      </div>
+
+      <!-- Floating Emoji Container -->
+      <div id="story-emoji-stream" class="absolute bottom-24 right-6 z-30 pointer-events-none"></div>
+
+      <!-- Bottom Caption & Quick Emoji Reactions -->
+      <div class="relative z-20 p-4 bg-gradient-to-t from-black/90 via-black/60 to-transparent text-white space-y-3">
+        <div class="p-3.5 rounded-2xl bg-white/10 glass-panel border border-white/15">
+          <span id="story-tag" class="text-[10px] font-bold uppercase tracking-wider text-pink-400">Highlight</span>
+          <h4 id="story-headline" class="font-display font-bold text-base mt-0.5">Golden Hour at Faisal Mosque</h4>
+          <p id="story-body" class="text-xs text-zinc-200 mt-1 leading-relaxed">Nothing beats the calm breeze coming down from Margalla Hills right before Maghrib.</p>
+        </div>
+
+        <!-- Reaction Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="openDMModal(); closeStoryViewer();" class="flex-1 text-left px-4 py-2.5 rounded-full border border-white/30 text-xs text-zinc-200 hover:bg-white/10 transition">
+            Send message to Muhammad...
+          </button>
+          <div class="flex items-center gap-1.5 text-lg">
+            <button onclick="triggerStoryEmoji('🔥')" class="hover:scale-125 transition p-1">🔥</button>
+            <button onclick="triggerStoryEmoji('📚')" class="hover:scale-125 transition p-1">📚</button>
+            <button onclick="triggerStoryEmoji('❤️')" class="hover:scale-125 transition p-1">❤️</button>
+            <button onclick="triggerStoryEmoji('☕')" class="hover:scale-125 transition p-1">☕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: INSTAGRAM POST DETAIL & DOUBLE-TAP MODAL
+  ========================================================== -->
+  <div id="post-modal" class="fixed inset-0 z-[95] hidden bg-black/80 glass-panel flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this) closePostModal()">
+    <div class="w-full max-w-3xl bg-white dark:bg-obsidianCard rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl grid grid-cols-1 md:grid-cols-12 max-h-[90vh]">
+      <!-- Left: Visual Artwork with Double-Tap Heart -->
+      <div ondblclick="doubleTapLikePost()" class="md:col-span-7 relative bg-zinc-950 flex items-center justify-center aspect-square md:aspect-auto min-h-[280px] cursor-pointer select-none overflow-hidden">
+        <div id="modal-post-art" class="w-full h-full"></div>
+        <!-- Animated Burst Heart -->
+        <div id="modal-heart-burst" class="hidden absolute top-1/2 left-1/2 pointer-events-none z-20">
+          <svg class="w-24 h-24 text-white drop-shadow-2xl fill-current" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <span class="absolute bottom-3 left-3 text-[10px] font-medium px-2.5 py-1 rounded-full bg-black/60 text-white/80 pointer-events-none">
+          Double-tap photo to like
+        </span>
+      </div>
+
+      <!-- Right: Caption, Live Comments & Actions -->
+      <div class="md:col-span-5 flex flex-col justify-between max-h-[55vh] md:max-h-[85vh]">
+        <!-- Post Author Header -->
+        <div class="p-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full ig-story-ring p-[1.5px]">
+              <div class="w-full h-full rounded-full bg-zinc-900 text-white text-[11px] font-bold flex items-center justify-center">MW</div>
+            </div>
+            <div>
+              <p class="text-xs font-bold flex items-center gap-1">
+                muhammad.wasiq
+                <svg class="w-3.5 h-3.5 text-sky-500 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/></svg>
+              </p>
+              <p id="modal-post-location" class="text-[11px] text-zinc-500">Islamabad, Pakistan</p>
+            </div>
+          </div>
+          <button onclick="closePostModal()" aria-label="Close post" class="p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Scrollable Caption + Comments Thread -->
+        <div class="p-3.5 overflow-y-auto flex-1 space-y-3 text-xs">
+          <div class="leading-relaxed">
+            <span class="font-bold mr-1.5">muhammad.wasiq</span>
+            <span id="modal-post-caption" class="text-zinc-700 dark:text-zinc-300"></span>
+            <p id="modal-post-tags" class="text-sky-500 mt-1 font-medium"></p>
+          </div>
+          <hr class="border-zinc-200 dark:border-zinc-800" />
+          <div id="modal-comments-list" class="space-y-2.5">
+            <!-- Comments populated here -->
+          </div>
+        </div>
+
+        <!-- Bottom Like/Save Bar & Add Comment Input -->
+        <div class="border-t border-zinc-200 dark:border-zinc-800 p-3 space-y-2.5 bg-zinc-50/60 dark:bg-zinc-900/50">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <button onclick="toggleCurrentPostLike()" id="modal-like-btn" aria-label="Like post" class="hover:scale-110 transition">
+                <i data-lucide="heart" class="w-5 h-5"></i>
+              </button>
+              <button onclick="document.getElementById('modal-comment-input').focus()" aria-label="Comment" class="hover:scale-110 transition">
+                <i data-lucide="message-circle" class="w-5 h-5"></i>
+              </button>
+              <button onclick="shareProfile()" aria-label="Share" class="hover:scale-110 transition">
+                <i data-lucide="send" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <button onclick="toggleCurrentPostSave()" id="modal-save-btn" aria-label="Save post" class="hover:scale-110 transition">
+              <i data-lucide="bookmark" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <p id="modal-post-likes" class="text-xs font-bold">142 likes</p>
+
+          <form onsubmit="submitPostComment(event)" class="flex items-center gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
+            <input id="modal-comment-input" type="text" required placeholder="Add a comment..." class="flex-1 bg-transparent text-xs py-1.5 focus:outline-none" />
+            <button type="submit" class="text-xs font-bold text-sky-500 hover:text-sky-400 px-1">Post</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: INTERACTIVE DIRECT MESSAGE (DM) CHAT DRAWER
+  ========================================================== -->
+  <div id="dm-modal" class="fixed inset-0 z-[95] hidden bg-black/75 glass-panel flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDMModal()">
+    <div class="w-full sm:max-w-md h-[82vh] sm:h-[560px] bg-white dark:bg-obsidianCard rounded-t-3xl sm:rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col overflow-hidden">
+      <!-- DM Header -->
+      <div class="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <div class="w-10 h-10 rounded-full ig-story-ring p-[2px]">
+              <div class="w-full h-full rounded-full bg-zinc-900 text-white font-bold text-xs flex items-center justify-center">MW</div>
+            </div>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-obsidianCard"></span>
+          </div>
+          <div>
+            <h4 class="font-display font-bold text-sm flex items-center gap-1">
+              Muhammad Wasiq
+              <svg class="w-3.5 h-3.5 text-sky-500 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/></svg>
+            </h4>
+            <p class="text-[11px] text-emerald-500 font-medium">Active now • Islamabad, PK</p>
+          </div>
+        </div>
+        <button onclick="closeDMModal()" aria-label="Close DM" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Chat Messages Feed -->
+      <div id="dm-messages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="text-center text-[11px] text-zinc-400 my-2">Today • Direct Message</div>
+        <div class="flex items-end gap-2 max-w-[82%]">
+          <div class="w-6 h-6 rounded-full bg-zinc-800 text-white text-[10px] font-bold flex items-center justify-center shrink-0">MW</div>
+          <div class="p-3 rounded-2xl rounded-bl-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 leading-relaxed">
+            Assalam-o-Alaikum! 👋 Welcome to my interactive portfolio. Feel free to ask about books, Islamabad spots, or web projects!
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-zinc-100 dark:border-zinc-800/70">
+        <button onclick="sendQuickDM('What book are you reading right now? 📚')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-zinc-100 dark:bg-zinc-800 hover:bg-pink-500/15 hover:text-pink-500 transition">📚 Current book?</button>
+        <button onclick="sendQuickDM('Best coffee & reading spot in Islamabad? ☕')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-zinc-100 dark:bg-zinc-800 hover:bg-pink-500/15 hover:text-pink-500 transition">☕ Best ISB spot?</button>
+        <button onclick="sendQuickDM('Let’s collaborate on a project! 💻')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-zinc-100 dark:bg-zinc-800 hover:bg-pink-500/15 hover:text-pink-500 transition">💻 Collaborate</button>
+      </div>
+
+      <!-- Message Input -->
+      <form onsubmit="handleSendDM(event)" class="p-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
+        <input id="dm-input" type="text" required placeholder="Message Muhammad Wasiq..." class="flex-1 px-4 py-2.5 rounded-full text-xs bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:border-sky-500" />
+        <button type="submit" class="px-4 py-2.5 rounded-full text-xs font-bold bg-sky-500 hover:bg-sky-600 text-white transition">
+          Send
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: INSTAGRAM NOTE UPDATER MODAL
+  ========================================================== -->
+  <div id="note-modal" class="fixed inset-0 z-[95] hidden bg-black/75 glass-panel flex items-center justify-center p-4" onclick="if(event.target===this) closeNoteModal()">
+    <div class="w-full max-w-sm bg-white dark:bg-obsidianCard rounded-3xl p-5 border border-zinc-200 dark:border-zinc-800 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h4 class="font-display font-bold text-base">Leave a Note on Profile</h4>
+        <button onclick="closeNoteModal()" class="p-1.5 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">Share a 60-character thought or greeting visible above Muhammad Wasiq's avatar.</p>
+      <form onsubmit="saveCustomNote(event)" class="space-y-3">
+        <input id="note-input" type="text" maxlength="60" required placeholder="e.g., Greetings from Lahore! Love the bookshelf 🙌" class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 focus:outline-none focus:border-pink-500" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="resetDefaultNote()" class="px-3 py-2 rounded-xl text-xs font-medium text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">Reset Default</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-pink-500 to-amber-500 text-white">Share Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: STATE, INTERACTIVITY & WEB AUDIO SYNTH
+  ========================================================== -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. CURATED DATA (Stories, Posts with Inline SVG Art, Books, Tracks)
+    // ---------------------------------------------------------
+    const STORY_HIGHLIGHTS = [
+      {
+        id: 'isb',
+        title: 'ISB Diaries',
+        emoji: '🏔️',
+        seen: false,
+        slides: [
+          {
+            tag: 'Islamabad • 6:15 PM',
+            location: 'Faisal Mosque & Margalla Foothills',
+            headline: 'Golden Hour in the Capital',
+            body: 'Clear skies after afternoon rain in Islamabad. The Margalla Hills turn emerald green every monsoon.',
+            bgGradient: 'linear-gradient(160deg, #0f172a 0%, #1e3a8a 48%, #f59e0b 100%)',
+            svg: `<svg viewBox="0 0 400 400" class="w-full h-full opacity-45"><path d="M0 290 Q100 210 200 265 T400 240 L400 400 L0 400 Z" fill="#020617"/><polygon points="200,110 135,260 265,260" fill="#f8fafc"/><line x1="120" y1="85" x2="120" y2="260" stroke="#f8fafc" stroke-width="5"/><line x1="280" y1="85" x2="280" y2="260" stroke="#f8fafc" stroke-width="5"/></svg>`
+          },
+          {
+            tag: 'Trail 3 • Morning Walk',
+            location: 'Margalla Hills National Park',
+            headline: 'Above the City Fog',
+            body: 'Starting the morning with fresh mountain air before diving into code and chapters.',
+            bgGradient: 'linear-gradient(160deg, #064e3b 0%, #065f46 55%, #022c22 100%)',
+            svg: `<svg viewBox="0 0 400 400" class="w-full h-full opacity-40"><circle cx="300" cy="100" r="45" fill="#fde047"/><path d="M0 260 L120 160 L230 250 L320 180 L400 260 L400 400 L0 400 Z" fill="#022c22"/></svg>`
+          }
+        ]
+      },
+      {
+        id: 'bookclub',
+        title: 'Book Club',
+        emoji: '📚',
+        seen: false,
+        slides: [
+          {
+            tag: 'Current Read • Page 184/320',
+            location: 'F-7 Markaz Reading Corner',
+            headline: 'Atomic Habits — James Clear',
+            body: '"You do not rise to the level of your goals. You fall to the level of your systems." — Highlighted this twice today.',
+            bgGradient: 'linear-gradient(160deg, #451a03 0%, #92400e 50%, #1c1917 100%)',
+            svg: `<svg viewBox="0 0 400 400" class="w-full h-full opacity-35"><rect x="90" y="100" width="220" height="200" rx="14" fill="none" stroke="#fbbf24" stroke-width="6"/><line x1="200" y1="100" x2="200" y2="300" stroke="#fbbf24" stroke-width="4"/></svg>`
+          }
+        ]
+      },
+      {
+        id: 'nowplaying',
+        title: 'Now Playing',
+        emoji: '🎧',
+        seen: false,
+        slides: [
+          {
+            tag: 'Late Night Rotation',
+            location: 'Islamabad • 11:40 PM',
+            headline: 'Margalla Rain Lo-Fi (75 BPM)',
+            body: 'Warm Rhodes chords + soft rain ambience. Head over to the Music Lounge tab to listen live!',
+            bgGradient: 'linear-gradient(160deg, #311042 0%, #831843 55%, #09090b 100%)',
+            svg: `<svg viewBox="0 0 400 400" class="w-full h-full opacity-40"><circle cx="200" cy="200" r="120" fill="none" stroke="#f472b6" stroke-width="8"/><circle cx="200" cy="200" r="75" fill="none" stroke="#fb7185" stroke-width="4"/><circle cx="200" cy="200" r="24" fill="#f472b6"/></svg>`
+          }
+        ]
+      },
+      {
+        id: 'projects',
+        title: 'Projects',
+        emoji: '💻',
+        seen: false,
+        slides: [
+          {
+            tag: 'Frontend & Interactive UI',
+            location: 'GitHub Pages • Open Source',
+            headline: 'Building Clean Digital Experiences',
+            body: 'Crafting fast, responsive web applications with zero bloat and tactile micro-interactions.',
+            bgGradient: 'linear-gradient(160deg, #0c4a6e 0%, #1d4ed8 55%, #09090b 100%)',
+            svg: `<svg viewBox="0 0 400 400" class="w-full h-full opacity-35"><polyline points="140,150 90,200 140,250" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/><polyline points="260,150 310,200 260,250" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/><line x1="220" y1="130" x2="180" y2="270" stroke="#7dd3fc" stroke-width="8" stroke-linecap="round"/></svg>`
+          }
+        ]
+      },
+      {
+        id: 'setup',
+        title: 'Setup',
+        emoji: '☕',
+        seen: false,
+        slides: [
+          {
+            tag: 'Desk & Chai Ritual',
+            location: 'Home Studio, ISB',
+            headline: 'Minimal Desk, Maximum Focus',
+            body: 'Mechanical keyboard, Kindle Paperwhite, noise-canceling headphones, and a hot cup of doodh patti.',
+            bgGradient: 'linear-gradient(160deg, #18181b 0%, #3f3f46 55%, #09090b 100%)',
+            svg: `<svg viewBox="0 0 400 400" class="w-full h-full opacity-35"><rect x="80" y="120" width="240" height="145" rx="12" fill="none" stroke="#e4e4e7" stroke-width="6"/><line x1="150" y1="295" x2="250" y2="295" stroke="#e4e4e7" stroke-width="8" stroke-linecap="round"/></svg>`
+          }
+        ]
+      }
+    ];
+
+    const POSTS_DATA = [
+      {
+        id: 1,
+        title: 'Twilight at Faisal Mosque',
+        location: 'Faisal Mosque, Islamabad',
+        likes: 284,
+        liked: false,
+        saved: true,
+        caption: 'Evening reflections against the Margalla backdrop. Islamabad never loses its quiet magic at dusk.',
+        tags: '#Islamabad #FaisalMosque #MargallaHills #ISB',
+        comments: [
+          { user: 'ali.hamza', text: 'Best view in the entire city!' },
+          { user: 'sara_reads', text: 'The colors in this frame are unreal ✨' }
+        ],
+        artSVG: `
+          <svg viewBox="0 0 400 400" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="p1Sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="48%" stop-color="#312e81"/>
+                <stop offset="82%" stop-color="#db2777"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#p1Sky)"/>
+            <circle cx="315" cy="95" r="22" fill="#fef08a" opacity="0.9"/>
+            <!-- Margalla Hills -->
+            <path d="M0 285 Q95 215 195 260 T400 230 L400 400 L0 400 Z" fill="#1e1b4b"/>
+            <!-- Faisal Mosque Silhouette -->
+            <polygon points="200,145 125,295 275,295" fill="#f8fafc"/>
+            <polygon points="200,145 200,295 275,295" fill="#e2e8f0"/>
+            <!-- Four Minarets -->
+            <rect x="108" y="115" width="7" height="180" fill="#f8fafc"/>
+            <polygon points="111.5,98 106,115 117,115" fill="#f8fafc"/>
+            <rect x="285" y="115" width="7" height="180" fill="#e2e8f0"/>
+            <polygon points="288.5,98 283,115 294,115" fill="#e2e8f0"/>
+            <rect x="0" y="295" width="400" height="105" fill="#09090b"/>
+          </svg>`
+      },
+      {
+        id: 2,
+        title: 'Sunday Book Stack & Espresso',
+        location: 'F-7 Markaz, Islamabad',
+        likes: 196,
+        liked: false,
+        saved: true,
+        caption: 'Three books currently rotating on my nightstand: Atomic Habits, The Alchemist, and Deep Work. Which one is your favorite?',
+        tags: '#BookLover #ReadingTime #Bibliophile #IslamabadReaders',
+        comments: [
+          { user: 'zainab.books', text: 'Deep Work changed my entire study schedule!' }
+        ],
+        artSVG: `
+          <svg viewBox="0 0 400 400" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="p2Bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#451a03"/>
+                <stop offset="100%" stop-color="#1c1917"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#p2Bg)"/>
+            <circle cx="200" cy="200" r="145" fill="#78350f" opacity="0.25"/>
+            <!-- Stack of Hardcover Books -->
+            <rect x="95" y="255" width="210" height="34" rx="6" fill="#0284c7"/>
+            <rect x="103" y="262" width="194" height="20" rx="3" fill="#f8fafc"/>
+            <rect x="110" y="218" width="185" height="34" rx="6" fill="#e11d48"/>
+            <rect x="118" y="225" width="169" height="20" rx="3" fill="#fef3c7"/>
+            <rect x="122" y="181" width="160" height="34" rx="6" fill="#d97706"/>
+            <rect x="130" y="188" width="144" height="20" rx="3" fill="#fffbeb"/>
+            <!-- Coffee Mug on Top -->
+            <rect x="172" y="132" width="56" height="48" rx="8" fill="#f4f4f5"/>
+            <path d="M228 142 C244 142, 244 168, 228 168" fill="none" stroke="#f4f4f5" stroke-width="6"/>
+            <path d="M188 118 Q182 105 190 94" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+            <path d="M208 118 Q202 105 210 94" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+          </svg>`
+      },
+      {
+        id: 3,
+        title: 'Late Night Code & Lo-Fi',
+        location: 'Home Studio • ISB',
+        likes: 319,
+        liked: true,
+        saved: false,
+        caption: 'Shipping clean interfaces while rain pours outside. Built a Web Audio lo-fi synthesizer right into this portfolio!',
+        tags: '#WebDev #CodingLife #UIUX #JavaScript #NightOwl',
+        comments: [
+          { user: 'dev.usman', text: 'That Web Audio synth in the Music tab is super clean 🔥' }
+        ],
+        artSVG: `
+          <svg viewBox="0 0 400 400" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="p3Bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#09090b"/>
+                <stop offset="50%" stop-color="#1e1b4b"/>
+                <stop offset="100%" stop-color="#311042"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#p3Bg)"/>
+            <!-- Laptop Window -->
+            <rect x="65" y="90" width="270" height="185" rx="14" fill="#18181b" stroke="#6366f1" stroke-width="3"/>
+            <circle cx="88" cy="110" r="5" fill="#ef4444"/>
+            <circle cx="105" cy="110" r="5" fill="#f59e0b"/>
+            <circle cx="122" cy="110" r="5" fill="#10b981"/>
+            <!-- Code Lines -->
+            <rect x="90" y="135" width="110" height="10" rx="5" fill="#ec4899"/>
+            <rect x="110" y="158" width="165" height="10" rx="5" fill="#38bdf8"/>
+            <rect x="110" y="181" width="130" height="10" rx="5" fill="#a78bfa"/>
+            <rect x="90" y="204" width="90" height="10" rx="5" fill="#34d399"/>
+            <rect x="90" y="227" width="145" height="10" rx="5" fill="#fbbf24"/>
+            <!-- Laptop Base -->
+            <path d="M40 278 L360 278 L342 296 L58 296 Z" fill="#3f3f46"/>
+          </svg>`
+      },
+      {
+        id: 4,
+        title: 'Trail 5 Monsoon Mist',
+        location: 'Trail 5, Margalla Hills',
+        likes: 245,
+        liked: false,
+        saved: false,
+        caption: 'Hiked up Trail 5 early morning. Cool mist, pine trees, and zero notifications for two hours.',
+        tags: '#MargallaHills #Trail5 #IslamabadNature #Hiking',
+        comments: [],
+        artSVG: `
+          <svg viewBox="0 0 400 400" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="p4Bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#064e3b"/>
+                <stop offset="60%" stop-color="#047857"/>
+                <stop offset="100%" stop-color="#022c22"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#p4Bg)"/>
+            <circle cx="120" cy="110" r="42" fill="#a7f3d0" opacity="0.25"/>
+            <path d="M0 240 L110 140 L225 235 L315 155 L400 245 L400 400 L0 400 Z" fill="#065f46"/>
+            <path d="M0 300 Q150 250 270 305 T400 280 L400 400 L0 400 Z" fill="#022c22"/>
+            <!-- Pine Trees -->
+            <polygon points="85,230 65,295 105,295" fill="#022c22"/>
+            <polygon points="315,215 290,295 340,295" fill="#022c22"/>
+          </svg>`
+      },
+      {
+        id: 5,
+        title: 'Analog Vinyl & Rainy Evenings',
+        location: 'E-7, Islamabad',
+        likes: 211,
+        liked: false,
+        saved: false,
+        caption: 'Curating ambient soundscapes that pair effortlessly with chapters of classic literature.',
+        tags: '#LoFiBeats #VinylVibes #StudyMusic #Islamabad',
+        comments: [],
+        artSVG: `
+          <svg viewBox="0 0 400 400" class="w-full h-full object-cover">
+            <rect width="400" height="400" fill="#18181b"/>
+            <circle cx="200" cy="200" r="140" fill="#09090b" stroke="#27272a" stroke-width="4"/>
+            <circle cx="200" cy="200" r="110" fill="none" stroke="#27272a" stroke-width="2"/>
+            <circle cx="200" cy="200" r="82" fill="none" stroke="#27272a" stroke-width="2"/>
+            <circle cx="200" cy="200" r="52" fill="#ec4899"/>
+            <circle cx="200" cy="200" r="12" fill="#18181b"/>
+          </svg>`
+      },
+      {
+        id: 6,
+        title: 'Notes from Saeed Book Bank',
+        location: 'F-7 Jinnah Super, Islamabad',
+        likes: 274,
+        liked: false,
+        saved: false,
+        caption: 'Walked in for one bookmark, walked out with three hardcovers. Every reader in Islamabad knows this feeling!',
+        tags: '#SaeedBookBank #Islamabad #BookHaul #ReadingHabit',
+        comments: [
+          { user: 'hamza.isb', text: 'Happens every single time at Jinnah Super 😂' }
+        ],
+        artSVG: `
+          <svg viewBox="0 0 400 400" class="w-full h-full object-cover">
+            <defs>
+              <linearGradient id="p6Bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#p6Bg)"/>
+            <!-- Open Book Illustration -->
+            <path d="M80 130 Q140 115 200 138 Q260 115 320 130 L320 275 Q260 260 200 282 Q140 260 80 275 Z" fill="#fef3c7"/>
+            <line x1="200" y1="138" x2="200" y2="282" stroke="#d97706" stroke-width="3"/>
+            <line x1="105" y1="165" x2="180" y2="168" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+            <line x1="105" y1="190" x2="180" y2="193" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+            <line x1="105" y1="215" x2="165" y2="217" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+            <line x1="220" y1="168" x2="295" y2="165" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+            <line x1="220" y1="193" x2="295" y2="190" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+            <line x1="220" y1="217" x2="275" y2="215" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+      }
+    ];
+
+    const BOOKS_DATA = [
+      {
+        id: 'b1',
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        category: 'reading',
+        badge: 'Currently Reading',
+        progress: 68,
+        pages: '218 / 320 pages',
+        rating: '5.0',
+        coverGradient: 'from-amber-500 to-orange-600',
+        quote: '“Every action you take is a vote for the type of person you wish to become.”',
+        takeaway: 'Focus on 1% daily compounding systems rather than massive short-lived bursts of motivation.'
+      },
+      {
+        id: 'b2',
+        title: 'Deep Work',
+        author: 'Cal Newport',
+        category: 'favorite',
+        badge: 'All-Time Favorite',
+        progress: 100,
+        pages: 'Completed',
+        rating: '5.0',
+        coverGradient: 'from-sky-500 to-indigo-600',
+        quote: '“Clarity about what matters provides clarity about what does not.”',
+        takeaway: 'Guard 2-hour distraction-free morning blocks for coding and deep analytical reading.'
+      },
+      {
+        id: 'b3',
+        title: 'The Alchemist',
+        author: 'Paulo Coelho',
+        category: 'favorite',
+        badge: 'All-Time Favorite',
+        progress: 100,
+        pages: 'Completed',
+        rating: '4.9',
+        coverGradient: 'from-rose-500 to-pink-600',
+        quote: '“And, when you want something, all the universe conspires in helping you to achieve it.”',
+        takeaway: 'A timeless reminder to trust curiosity, embrace the journey, and listen closely to intuition.'
+      },
+      {
+        id: 'b4',
+        title: 'The Psychology of Money',
+        author: 'Morgan Housel',
+        category: 'completed',
+        badge: 'Completed',
+        progress: 100,
+        pages: 'Completed',
+        rating: '4.8',
+        coverGradient: 'from-emerald-500 to-teal-600',
+        quote: '“Doing well with money has a little to do with how smart you are and a lot to do with how you behave.”',
+        takeaway: 'Patience, humility, and long-term compounding matter far more than chasing quick wins.'
+      }
+    ];
+
+    const MUSIC_TRACKS = [
+      {
+        id: 0,
+        title: 'Margalla Rain Lo-Fi',
+        subtitle: 'Muhammad Wasiq • Warm Rhodes & Rain (75 BPM)',
+        duration: '∞ Live Loop',
+        mood: '“Rain tapping against the window in F-6 while turning the pages of a fresh chapter.”',
+        chords: [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 349.23]  // G7
+        ],
+        tempoMs: 2400
+      },
+      {
+        id: 1,
+        title: 'Midnight Reading Session',
+        subtitle: 'Wasiq Ambient • Soft Felt Synth (68 BPM)',
+        duration: '∞ Live Loop',
+        mood: '“Quiet midnight lamp light, hot chai, and zero distractions.”',
+        chords: [
+          [293.66, 349.23, 440.00, 523.25], // Dm7
+          [196.00, 246.94, 293.66, 392.00], // G6
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 440.00]  // Am
+        ],
+        tempoMs: 2700
+      },
+      {
+        id: 2,
+        title: 'Islamabad Sunset Drive',
+        subtitle: 'Constitution Ave Chill • Dreamy Pads (82 BPM)',
+        duration: '∞ Live Loop',
+        mood: '“Cruising past Margalla Road as the sky turns amber and violet.”',
+        chords: [
+          [220.00, 277.18, 329.63, 415.30], // Amaj7
+          [185.00, 220.00, 277.18, 329.63], // F#m7
+          [146.83, 185.00, 220.00, 277.18], // Dmaj7
+          [164.81, 207.65, 246.94, 329.63]  // E6
+        ],
+        tempoMs: 2100
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. APP STATE
+    // ---------------------------------------------------------
+    let isFollowing = false;
+    let followerCount = 1482;
+    let activeTab = 'posts';
+    let currentBookFilter = 'all';
+    let expandedBookId = 'b1';
+    let activePostId = null;
+
+    // Story Viewer State
+    let activeHighlightIndex = 0;
+    let activeSlideIndex = 0;
+    let storyTimer = null;
+    let storyProgress = 0;
+    let isStoryPaused = false;
+
+    // Web Audio API Synthesizer State
+    let audioCtx = null;
+    let masterGain = null;
+    let isMusicPlaying = false;
+    let currentTrackIndex = 0;
+    let chordInterval = null;
+    let chordStep = 0;
+    let currentVolume = 0.65;
+
+    // ---------------------------------------------------------
+    // 3. INITIALIZATION
+    // ---------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHighlights();
+      renderPostsGrid();
+      renderBooksList();
+      renderPlaylist();
+      renderSavedCollection();
+      lucide.createIcons();
+    });
+
+    // ---------------------------------------------------------
+    // 4. TOAST NOTIFICATIONS & THEME TOGGLE
+    // ---------------------------------------------------------
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-2.5 rounded-2xl bg-zinc-900/95 dark:bg-white/95 text-white dark:text-zinc-950 text-xs font-semibold shadow-xl text-center transition-all duration-300 transform translate-y-0 opacity-100';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      const label = document.getElementById('theme-label');
+      if (label) label.textContent = isDark ? 'Dark' : 'Light';
+      showToast(isDark ? 'Switched to Dark Obsidian Mode' : 'Switched to Clean Light Mode');
+    }
+
+    // ---------------------------------------------------------
+    // 5. PROFILE INTERACTIONS (Follow, Share, Notes)
+    // ---------------------------------------------------------
+    function toggleFollow() {
+      isFollowing = !isFollowing;
+      followerCount += isFollowing ? 1 : -1;
+      document.getElementById('follower-count').textContent = followerCount.toLocaleString();
+
+      const btns = [
+        document.getElementById('follow-btn-desktop'),
+        document.getElementById('follow-btn-mobile')
+      ];
+
+      btns.forEach(btn => {
+        if (!btn) return;
+        if (isFollowing) {
+          btn.textContent = 'Following ✓';
+          btn.classList.remove('bg-sky-500', 'hover:bg-sky-600', 'text-white');
+          btn.classList.add('bg-zinc-200', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white');
+        } else {
+          btn.textContent = 'Follow';
+          btn.classList.add('bg-sky-500', 'hover:bg-sky-600', 'text-white');
+          btn.classList.remove('bg-zinc-200', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white');
+        }
+      });
+
+      showToast(isFollowing ? 'You are now following @muhammad.wasiq' : 'Unfollowed @muhammad.wasiq');
+    }
+
+    function shareProfile() {
+      const url = window.location.href;
+      // Fallback-safe clipboard copy for iFrames & GitHub Pages
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Profile link copied to clipboard! 📋');
+      } catch (err) {
+        showToast('Ready to share: @muhammad.wasiq');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function openNoteModal() {
+      document.getElementById('note-modal').classList.remove('hidden');
+      document.getElementById('note-input').focus();
+    }
+
+    function closeNoteModal() {
+      document.getElementById('note-modal').classList.add('hidden');
+    }
+
+    function saveCustomNote(e) {
+      e.preventDefault();
+      const val = document.getElementById('note-input').value.trim();
+      if (!val) return;
+      document.getElementById('current-note-text').textContent = val;
+      document.getElementById('note-input').value = '';
+      closeNoteModal();
+      showToast('Profile note updated! 💬');
+    }
+
+    function resetDefaultNote() {
+      document.getElementById('current-note-text').textContent = "Reading 'Atomic Habits' over chai in F-7, ISB ☕📖";
+      closeNoteModal();
+      showToast('Restored Muhammad Wasiq’s default note');
+    }
+
+    // ---------------------------------------------------------
+    // 6. STORY HIGHLIGHTS & FULL-SCREEN STORY VIEWER
+    // ---------------------------------------------------------
+    function renderHighlights() {
+      const container = document.getElementById('highlights-container');
+      container.innerHTML = STORY_HIGHLIGHTS.map((item, idx) => `
+        <button onclick="openStoryViewer(${idx})" class="flex flex-col items-center gap-1.5 shrink-0 group">
+          <div class="p-[2.5px] rounded-full ${item.seen ? 'ig-story-ring-seen' : 'ig-story-ring'} group-hover:scale-105 transition">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white dark:bg-obsidian flex items-center justify-center text-xl sm:text-2xl border-2 border-zinc-50 dark:border-obsidian">
+              ${item.emoji}
+            </div>
+          </div>
+          <span class="text-[11px] font-medium text-zinc-700 dark:text-zinc-300 max-w-[68px] truncate">${item.title}</span>
+        </button>
+      `).join('');
+    }
+
+    function openStoryViewer(highlightIdx) {
+      activeHighlightIndex = highlightIdx;
+      activeSlideIndex = 0;
+      STORY_HIGHLIGHTS[highlightIdx].seen = true;
+      renderHighlights();
+      document.getElementById('story-modal').classList.remove('hidden');
+      renderStorySlide();
+    }
+
+    function closeStoryViewer() {
+      clearInterval(storyTimer);
+      document.getElementById('story-modal').classList.add('hidden');
+    }
+
+    function renderStorySlide() {
+      clearInterval(storyTimer);
+      storyProgress = 0;
+      isStoryPaused = false;
+      document.getElementById('story-paused-pill').classList.add('hidden');
+
+      const highlight = STORY_HIGHLIGHTS[activeHighlightIndex];
+      const slide = highlight.slides[activeSlideIndex];
+
+      // Build progress bars
+      const barsContainer = document.getElementById('story-progress-bars');
+      barsContainer.style.gridTemplateColumns = `repeat(${highlight.slides.length}, minmax(0, 1fr))`;
+      barsContainer.innerHTML = highlight.slides.map((_, i) => `
+        <div class="h-0.5 bg-white/30 rounded-full overflow-hidden">
+          <div id="story-bar-${i}" class="h-full bg-white transition-all duration-75" style="width: ${i < activeSlideIndex ? '100%' : '0%'}"></div>
+        </div>
+      `).join('');
+
+      document.getElementById('story-category-title').textContent = highlight.title;
+      document.getElementById('story-location').textContent = slide.location;
+      document.getElementById('story-tag').textContent = slide.tag;
+      document.getElementById('story-headline').textContent = slide.headline;
+      document.getElementById('story-body').textContent = slide.body;
+
+      const bgEl = document.getElementById('story-visual-bg');
+      bgEl.style.background = slide.bgGradient;
+      bgEl.innerHTML = slide.svg;
+
+      storyTimer = setInterval(() => {
+        if (isStoryPaused) return;
+        storyProgress += 2;
+        const activeBar = document.getElementById(`story-bar-${activeSlideIndex}`);
+        if (activeBar) activeBar.style.width = `${Math.min(storyProgress, 100)}%`;
+
+        if (storyProgress >= 100) {
+          nextStorySlide();
+        }
+      }, 90);
+    }
+
+    function nextStorySlide() {
+      const highlight = STORY_HIGHLIGHTS[activeHighlightIndex];
+      if (activeSlideIndex < highlight.slides.length - 1) {
+        activeSlideIndex++;
+        renderStorySlide();
+      } else if (activeHighlightIndex < STORY_HIGHLIGHTS.length - 1) {
+        activeHighlightIndex++;
+        STORY_HIGHLIGHTS[activeHighlightIndex].seen = true;
+        renderHighlights();
+        activeSlideIndex = 0;
+        renderStorySlide();
+      } else {
+        closeStoryViewer();
+      }
+    }
+
+    function prevStorySlide() {
+      if (activeSlideIndex > 0) {
+        activeSlideIndex--;
+        renderStorySlide();
+      } else if (activeHighlightIndex > 0) {
+        activeHighlightIndex--;
+        activeSlideIndex = STORY_HIGHLIGHTS[activeHighlightIndex].slides.length - 1;
+        renderStorySlide();
+      }
+    }
+
+    function pauseStory() {
+      isStoryPaused = true;
+      document.getElementById('story-paused-pill').classList.remove('hidden');
+    }
+
+    function resumeStory() {
+      isStoryPaused = false;
+      document.getElementById('story-paused-pill').classList.add('hidden');
+    }
+
+    function triggerStoryEmoji(emoji) {
+      const stream = document.getElementById('story-emoji-stream');
+      const el = document.createElement('div');
+      el.textContent = emoji;
+      el.className = 'text-3xl animate-float-up absolute bottom-0 right-0';
+      el.style.right = `${Math.floor(Math.random() * 45)}px`;
+      stream.appendChild(el);
+      setTimeout(() => el.remove(), 1800);
+    }
+
+    // ---------------------------------------------------------
+    // 7. TAB SWITCHING
+    // ---------------------------------------------------------
+    function switchTab(tabName) {
+      activeTab = tabName;
+
+      // Hide all panels, show selected
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+
+      // Update main tab bar borders
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-zinc-900', 'dark:border-white', 'text-zinc-900', 'dark:text-white');
+        btn.classList.add('border-transparent', 'text-zinc-500');
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('border-zinc-900', 'dark:border-white', 'text-zinc-900', 'dark:text-white');
+        activeBtn.classList.remove('border-transparent', 'text-zinc-500');
+      }
+
+      // Update desktop sidebar highlight
+      document.querySelectorAll('.desk-nav-btn').forEach(btn => {
+        btn.classList.remove('bg-zinc-200/80', 'dark:bg-zinc-900', 'font-semibold', 'text-zinc-900', 'dark:text-white');
+        btn.classList.add('text-zinc-600', 'dark:text-zinc-400', 'font-medium');
+      });
+      const activeDesk = document.getElementById(`desk-nav-${tabName}`);
+      if (activeDesk) {
+        activeDesk.classList.add('bg-zinc-200/80', 'dark:bg-zinc-900', 'font-semibold', 'text-zinc-900', 'dark:text-white');
+        activeDesk.classList.remove('text-zinc-600', 'dark:text-zinc-400', 'font-medium');
+      }
+
+      if (tabName === 'saved') renderSavedCollection();
+    }
+
+    // ---------------------------------------------------------
+    // 8. POSTS GRID & DOUBLE-TAP MODAL
+    // ---------------------------------------------------------
+    function renderPostsGrid() {
+      const grid = document.getElementById('posts-grid');
+      grid.innerHTML = POSTS_DATA.map(post => `
+        <div onclick="openPostModal(${post.id})" class="group relative aspect-square bg-zinc-900 overflow-hidden cursor-pointer sm:rounded-lg">
+          ${post.artSVG}
+          <!-- Subtle Corner Title Badge -->
+          <div class="absolute bottom-2 left-2 right-2 pointer-events-none">
+            <span class="inline-block max-w-full truncate px-2 py-0.5 rounded-md bg-black/55 glass-panel text-[10px] font-semibold text-white">
+              ${post.title}
+            </span>
+          </div>
+          <!-- Hover Overlay (Instagram Likes & Comments Count) -->
+          <div class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-5 text-white font-bold text-sm">
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="heart" class="w-4 h-4 fill-current"></i> ${post.likes}
+            </span>
+            <span class="flex items-center gap-1.5">
+              <i data-lucide="message-circle" class="w-4 h-4 fill-current"></i> ${post.comments.length}
+            </span>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function openPostModal(postId) {
+      activePostId = postId;
+      const post = POSTS_DATA.find(p => p.id === postId);
+      if (!post) return;
+
+      document.getElementById('modal-post-art').innerHTML = post.artSVG;
+      document.getElementById('modal-post-location').textContent = post.location;
+      document.getElementById('modal-post-caption').textContent = post.caption;
+      document.getElementById('modal-post-tags').textContent = post.tags;
+      updatePostModalMeta(post);
+
+      document.getElementById('post-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePostModal() {
+      document.getElementById('post-modal').classList.add('hidden');
+      activePostId = null;
+    }
+
+    function updatePostModalMeta(post) {
+      document.getElementById('modal-post-likes').textContent = `${post.likes.toLocaleString()} likes`;
+
+      const likeBtn = document.getElementById('modal-like-btn');
+      likeBtn.innerHTML = post.liked
+        ? `<svg class="w-5 h-5 text-rose-500 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+        : `<i data-lucide="heart" class="w-5 h-5"></i>`;
+
+      const saveBtn = document.getElementById('modal-save-btn');
+      saveBtn.innerHTML = post.saved
+        ? `<svg class="w-5 h-5 text-amber-500 fill-current" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`
+        : `<i data-lucide="bookmark" class="w-5 h-5"></i>`;
+
+      const commentsList = document.getElementById('modal-comments-list');
+      commentsList.innerHTML = post.comments.length
+        ? post.comments.map(c => `
+            <div>
+              <span class="font-bold mr-1.5">${c.user}</span>
+              <span class="text-zinc-700 dark:text-zinc-300">${c.text}</span>
+            </div>
+          `).join('')
+        : `<p class="text-zinc-400 italic">No comments yet. Be the first to say salam!</p>`;
+
+      lucide.createIcons();
+    }
+
+    function toggleCurrentPostLike() {
+      const post = POSTS_DATA.find(p => p.id === activePostId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      updatePostModalMeta(post);
+      renderPostsGrid();
+    }
+
+    function doubleTapLikePost() {
+      const post = POSTS_DATA.find(p => p.id === activePostId);
+      if (!post) return;
+
+      // Trigger heart burst animation
+      const heart = document.getElementById('modal-heart-burst');
+      heart.classList.remove('hidden', 'animate-heart-burst');
+      void heart.offsetWidth; // reflow
+      heart.classList.add('animate-heart-burst');
+
+      if (!post.liked) {
+        post.liked = true;
+        post.likes += 1;
+        updatePostModalMeta(post);
+        renderPostsGrid();
+      }
+    }
+
+    function toggleCurrentPostSave() {
+      const post = POSTS_DATA.find(p => p.id === activePostId);
+      if (!post) return;
+      post.saved = !post.saved;
+      updatePostModalMeta(post);
+      renderSavedCollection();
+      showToast(post.saved ? 'Saved to your collection 🔖' : 'Removed from saved');
+    }
+
+    function submitPostComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('modal-comment-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = POSTS_DATA.find(p => p.id === activePostId);
+      if (!post) return;
+
+      post.comments.push({ user: 'guest.visitor', text });
+      input.value = '';
+      updatePostModalMeta(post);
+      renderPostsGrid();
+      showToast('Comment posted!');
+    }
+
+    function renderSavedCollection() {
+      const savedPosts = POSTS_DATA.filter(p => p.saved);
+      document.getElementById('saved-count-label').textContent = `${savedPosts.length} saved`;
+      const container = document.getElementById('saved-posts-container');
+
+      if (!savedPosts.length) {
+        container.innerHTML = `<div class="col-span-3 p-6 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 text-center text-xs text-zinc-500">Tap the bookmark icon on any post to save it here.</div>`;
+        return;
+      }
+
+      container.innerHTML = savedPosts.map(p => `
+        <div onclick="openPostModal(${p.id})" class="aspect-square rounded-xl overflow-hidden relative cursor-pointer group">
+          ${p.artSVG}
+          <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-bold">
+            View
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 9. BOOKSHELF TRACKER & REVIEWS
+    // ---------------------------------------------------------
+    function filterBooks(filter) {
+      currentBookFilter = filter;
+      document.querySelectorAll('.book-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'dark:bg-zinc-800', 'shadow-sm', 'text-zinc-900', 'dark:text-white');
+        btn.classList.add('text-zinc-500');
+      });
+      const active = document.getElementById(`book-filter-${filter}`);
+      if (active) {
+        active.classList.add('bg-white', 'dark:bg-zinc-800', 'shadow-sm', 'text-zinc-900', 'dark:text-white');
+        active.classList.remove('text-zinc-500');
+      }
+      renderBooksList();
+    }
+
+    function toggleBookExpand(bookId) {
+      expandedBookId = expandedBookId === bookId ? null : bookId;
+      renderBooksList();
+    }
+
+    function renderBooksList() {
+      const filtered = currentBookFilter === 'all'
+        ? BOOKS_DATA
+        : BOOKS_DATA.filter(b => b.category === currentBookFilter);
+
+      const container = document.getElementById('books-list');
+      container.innerHTML = filtered.map(book => {
+        const isExpanded = expandedBookId === book.id;
+        return `
+          <div onclick="toggleBookExpand('${book.id}')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-obsidianCard border ${isExpanded ? 'border-pink-500/60 ring-1 ring-pink-500/20' : 'border-zinc-200 dark:border-zinc-800'} hover:border-zinc-400 dark:hover:border-zinc-700 transition space-y-3">
+            <div class="flex items-start gap-3.5">
+              <!-- Book Spine / Cover Art -->
+              <div class="w-14 h-20 rounded-lg bg-gradient-to-br ${book.coverGradient} p-2 flex flex-col justify-between text-white shadow-md shrink-0">
+                <span class="text-[8px] font-bold uppercase tracking-wider opacity-80">ISB Shelf</span>
+                <span class="text-[10px] font-display font-extrabold leading-tight line-clamp-2">${book.title}</span>
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                    ${book.badge}
+                  </span>
+                  <span class="text-xs font-bold text-amber-500">★ ${book.rating}</span>
+                </div>
+                <h4 class="font-display font-bold text-sm mt-1.5 truncate">${book.title}</h4>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">${book.author}</p>
+
+                <!-- Reading Progress Bar -->
+                <div class="mt-2.5">
+                  <div class="flex justify-between text-[10px] text-zinc-500 mb-1">
+                    <span>Progress</span>
+                    <span class="font-semibold">${book.progress}% (${book.pages})</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                    <div class="h-full rounded-full bg-gradient-to-r from-pink-500 to-amber-500" style="width: ${book.progress}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expandable Quote & Takeaway Drawer -->
+            ${isExpanded ? `
+              <div class="pt-3 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2 text-xs">
+                <blockquote class="italic text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-900/80 p-2.5 rounded-xl border-l-2 border-pink-500">
+                  ${book.quote}
+                </blockquote>
+                <p class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  <strong class="text-zinc-900 dark:text-zinc-200">Wasiq’s Takeaway:</strong> ${book.takeaway}
+                </p>
+              </div>
+            ` : `
+              <p class="text-[11px] text-pink-500 font-medium text-right">Tap for quote & review ↓</p>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleBookRecommend(e) {
+      e.preventDefault();
+      const input = document.getElementById('rec-book-input');
+      const title = input.value.trim();
+      if (!title) return;
+
+      const list = document.getElementById('visitor-recs-list');
+      const pill = document.createElement('span');
+      pill.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700';
+      pill.textContent = `📖 ${title}`;
+      list.appendChild(pill);
+
+      input.value = '';
+      showToast(`Added "${title}" to Wasiq’s reading list!`);
+    }
+
+    // ---------------------------------------------------------
+    // 10. WEB AUDIO API LO-FI MUSIC LOUNGE (Zero External Files)
+    // ---------------------------------------------------------
+    function renderPlaylist() {
+      const container = document.getElementById('playlist-container');
+      container.innerHTML = MUSIC_TRACKS.map((track, idx) => {
+        const active = idx === currentTrackIndex;
+        return `
+          <button onclick="selectTrack(${idx})" class="w-full flex items-center justify-between p-3.5 rounded-2xl border transition text-left ${
+            active
+              ? 'bg-pink-500/10 border-pink-500/40 text-zinc-900 dark:text-white'
+              : 'bg-white dark:bg-obsidianCard border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${active ? 'bg-pink-500 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'} flex items-center justify-center font-bold text-xs shrink-0">
+                ${active && isMusicPlaying ? '❚❚' : idx + 1}
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold truncate">${track.title}</p>
+                <p class="text-[11px] text-zinc-500 truncate">${track.subtitle}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-medium text-zinc-400 shrink-0 ml-2">${track.duration}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function initAudioEngine() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(currentVolume * 0.22, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playAmbientChord(frequencies) {
+      if (!audioCtx || !isMusicPlaying) return;
+      const now = audioCtx.currentTime;
+
+      frequencies.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        // Warm lo-fi sine + soft triangle blend
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+
+        // Warm low-pass filter for cozy vinyl feel
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(680, now);
+
+        // Gentle envelope attack and release
+        noteGain.gain.setValueAtTime(0.0001, now + i * 0.06);
+        noteGain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.06 + 0.45);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+
+        osc.connect(filter);
+        filter.connect(noteGain);
+        noteGain.connect(masterGain);
+
+        osc.start(now + i * 0.06);
+        osc.stop(now + 2.4);
+      });
+    }
+
+    function startChordLoop() {
+      clearInterval(chordInterval);
+      const track = MUSIC_TRACKS[currentTrackIndex];
+      chordStep = 0;
+
+      playAmbientChord(track.chords[0]);
+      chordInterval = setInterval(() => {
+        if (!isMusicPlaying) return;
+        chordStep = (chordStep + 1) % track.chords.length;
+        playAmbientChord(track.chords[chordStep]);
+      }, track.tempoMs);
+    }
+
+    function toggleMusicPlay() {
+      initAudioEngine();
+      isMusicPlaying = !isMusicPlaying;
+
+      if (isMusicPlaying) {
+        startChordLoop();
+        showToast(`Playing: ${MUSIC_TRACKS[currentTrackIndex].title} 🎧`);
+      } else {
+        clearInterval(chordInterval);
+      }
+
+      updateMusicUI();
+    }
+
+    function selectTrack(index) {
+      currentTrackIndex = index;
+      const track = MUSIC_TRACKS[index];
+
+      document.getElementById('track-title').textContent = track.title;
+      document.getElementById('track-subtitle').textContent = track.subtitle;
+      document.getElementById('track-mood-quote').textContent = track.mood;
+      document.getElementById('desk-mini-title').textContent = track.title;
+
+      initAudioEngine();
+      isMusicPlaying = true;
+      startChordLoop();
+      updateMusicUI();
+    }
+
+    function nextTrack() {
+      selectTrack((currentTrackIndex + 1) % MUSIC_TRACKS.length);
+    }
+
+    function prevTrack() {
+      selectTrack((currentTrackIndex - 1 + MUSIC_TRACKS.length) % MUSIC_TRACKS.length);
+    }
+
+    function updateVolume(val) {
+      currentVolume = val / 100;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(currentVolume * 0.22, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    function updateMusicUI() {
+      const vinyl = document.getElementById('music-vinyl-disc');
+      const miniVinyl = document.getElementById('desk-mini-vinyl');
+      const eq = document.getElementById('music-eq');
+      const liveBadge = document.getElementById('sidebar-live-badge');
+      const tabDot = document.getElementById('tab-music-dot');
+      const mobDot = document.getElementById('mobile-live-dot');
+      const miniStatus = document.getElementById('desk-mini-status');
+
+      const mainBtn = document.getElementById('main-play-btn');
+      const miniBtn = document.getElementById('desk-mini-icon');
+
+      if (isMusicPlaying) {
+        vinyl.classList.add('animate-spin-slow');
+        miniVinyl.classList.add('animate-spin-slow');
+        eq.classList.add('eq-active');
+        liveBadge.classList.remove('hidden');
+        tabDot.classList.remove('hidden');
+        mobDot.classList.remove('hidden');
+        miniStatus.textContent = 'Playing ambient lo-fi...';
+        mainBtn.innerHTML = `<i data-lucide="pause" class="w-5 h-5 fill-current"></i>`;
+        if (miniBtn) miniBtn.setAttribute('data-lucide', 'pause');
+      } else {
+        vinyl.classList.remove('animate-spin-slow');
+        miniVinyl.classList.remove('animate-spin-slow');
+        eq.classList.remove('eq-active');
+        liveBadge.classList.add('hidden');
+        tabDot.classList.add('hidden');
+        mobDot.classList.add('hidden');
+        miniStatus.textContent = 'Paused • Click to resume';
+        mainBtn.innerHTML = `<i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>`;
+        if (miniBtn) miniBtn.setAttribute('data-lucide', 'play');
+      }
+
+      renderPlaylist();
+      lucide.createIcons();
+    }
+
+    // ---------------------------------------------------------
+    // 11. DIRECT MESSAGE (DM) INTERACTIVE CHAT
+    // ---------------------------------------------------------
+    function openDMModal() {
+      document.getElementById('dm-modal').classList.remove('hidden');
+      const badge = document.getElementById('dm-unread-badge');
+      if (badge) badge.classList.add('hidden');
+      document.getElementById('dm-input').focus();
+    }
+
+    function closeDMModal() {
+      document.getElementById('dm-modal').classList.add('hidden');
+    }
+
+    function sendQuickDM(text) {
+      appendDMMessage(text, 'visitor');
+      triggerSimulatedReply(text);
+    }
+
+    function handleSendDM(e) {
+      e.preventDefault();
+      const input = document.getElementById('dm-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendDMMessage(text, 'visitor');
+      input.value = '';
+      triggerSimulatedReply(text);
+    }
+
+    function appendDMMessage(text, sender) {
+      const feed = document.getElementById('dm-messages');
+      const wrapper = document.createElement('div');
+
+      if (sender === 'visitor') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `
+          <div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-sky-500 text-white leading-relaxed shadow-sm">
+            ${escapeHTML(text)}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-end gap-2 max-w-[82%]';
+        wrapper.innerHTML = `
+          <div class="w-6 h-6 rounded-full bg-zinc-800 text-white text-[10px] font-bold flex items-center justify-center shrink-0">MW</div>
+          <div class="p-3 rounded-2xl rounded-bl-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 leading-relaxed">
+            ${text}
+          </div>
+        `;
+      }
+
+      feed.appendChild(wrapper);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function triggerSimulatedReply(userText) {
+      const lower = userText.toLowerCase();
+      let reply = "Thanks for reaching out! Always happy to connect from Islamabad. Feel free to explore my Bookshelf or Music Lounge tabs too 🙌";
+
+      if (lower.includes('book') || lower.includes('read')) {
+        reply = "Right now I'm 68% through 'Atomic Habits' by James Clear! Check out the Bookshelf tab for my favorite quotes 📚✨";
+      } else if (lower.includes('islamabad') || lower.includes('isb') || lower.includes('spot') || lower.includes('coffee')) {
+        reply = "F-7 Markaz cafes on a rainy evening or a sunrise walk on Trail 3 near Margalla Hills—nothing beats Islamabad! ☕🏔️";
+      } else if (lower.includes('collab') || lower.includes('project') || lower.includes('work')) {
+        reply = "Would love to collaborate on clean, interactive web projects! Drop your idea right here and let's build something cool 💻🚀";
+      } else if (lower.includes('music') || lower.includes('song')) {
+        reply = "I'm usually listening to warm rain lo-fi while coding or reading. Hit play in the Music Lounge tab! 🎧";
+      }
+
+      setTimeout(() => {
+        appendDMMessage(reply, 'wasiq');
+      }, 650);
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
